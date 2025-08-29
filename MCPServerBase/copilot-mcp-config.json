@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "optimal-time": {
+      "command": "node",
+      "args": ["mcp-server.js"],
+      "cwd": "c:\\Users\\ahal.SPINIT\\JDex\\10-19 Development\\11 Code\\11.11 Windows\\Falkenberg\\falkenberg-2025\\workshops\\2.MCP_server\\MCPServerBase",
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}

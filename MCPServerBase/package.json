@@ -1,0 +1,35 @@
+{
+  "name": "optimal-time-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP Server for optimal activity timing recommendations",
+  "type": "module",
+  "main": "mcp-server.js",
+  "bin": {
+    "optimal-time-mcp-server": "./mcp-server.js"
+  },
+  "scripts": {
+    "start": "node mcp-server.js",
+    "dev": "node --inspect mcp-server.js",
+    "http-bridge": "node http-bridge.js",
+    "dev-bridge": "node --inspect http-bridge.js",
+    "simple-bridge": "node simple-bridge.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "node-fetch": "^3.3.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "weather",
+    "activity-planning",
+    "ai"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

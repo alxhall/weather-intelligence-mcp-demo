@@ -1,0 +1,479 @@
+@page "/optimal-time"
+@inject OptimalTimeApiClient OptimalTimeApi
+@rendermode InteractiveServer
+
+<PageTitle>Optimal Time Finder</PageTitle>
+
+<div class="optimal-time-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Find the Perfect Time</h1>
+            <p>AI-powered recommendations based on weather conditions and activity preferences</p>
+        </div>
+
+        <!-- Main Form Card -->
+        <div class="main-card">
+            <div class="form-section">
+                <div class="input-group">
+                    <label for="location">Location</label>
+                    <input @bind="location" 
+                           @onkeypress="HandleKeyPress"
+                           class="form-input" 
+                           id="location" 
+                           placeholder="Stockholm, Sweden" 
+                           list="location-suggestions" />
+                    <datalist id="location-suggestions">
+                        <option value="Stockholm, Sweden" />
+                        <option value="New York, USA" />
+                        <option value="London, UK" />
+                        <option value="Tokyo, Japan" />
+                        <option value="Sydney, Australia" />
+                        <option value="Falkenberg, Sweden" />
+                        <option value="Antarctica" />
+                    </datalist>
+                </div>
+
+                <div class="input-group">
+                    <label for="activity">Activity</label>
+                    <select @bind="activity" class="form-select" id="activity">
+                        <option value="">Choose an activity</option>
+                        <option value="running">🏃 Running</option>
+                        <option value="cycling">🚴 Cycling</option>
+                        <option value="hiking">🥾 Hiking</option>
+                        <option value="swimming">🏊 Swimming</option>
+                        <option value="fishing">🎣 Fishing</option>
+                        <option value="photography">📸 Photography</option>
+                        <option value="picnic">🧺 Picnic</option>
+                        <option value="gardening">🌱 Gardening</option>
+                    </select>
+                </div>
+
+                <button @onclick="GetOptimalTime" 
+                        class="submit-btn" 
+                        disabled="@(isLoading || string.IsNullOrWhiteSpace(location) || string.IsNullOrWhiteSpace(activity))">
+                    @if (isLoading)
+                    {
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Analyzing weather...</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <span>Find Perfect Time</span>
+                    }
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            @if (optimalTimeResult != null)
+            {
+                <div class="result-section">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="optimal-time">@optimalTimeResult.OptimalTime</div>
+                            <div class="confidence @GetConfidenceClass(optimalTimeResult.Confidence)">
+                                @optimalTimeResult.Confidence confidence
+                            </div>
+                        </div>
+                        
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span class="label">📍 Location</span>
+                                <span class="value">@location</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">🎯 Activity</span>
+                                <span class="value">@GetActivityDisplayName(activity)</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">🌤️ Weather</span>
+                                <span class="value">@optimalTimeResult.WeatherConditions</span>
+                            </div>
+                        </div>
+
+                        <div class="reasoning">
+                            <div class="reasoning-label">💡 Why this time?</div>
+                            <div class="reasoning-text">@optimalTimeResult.Reasoning</div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="result-section">
+                    <div class="error-card">
+                        <div class="error-header">⚠️ Something went wrong</div>
+                        <div class="error-message">@errorMessage</div>
+                        <button @onclick="ClearError" class="retry-btn">Try Again</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .optimal-time-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 2rem 0;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.025em;
+    }
+
+    .header p {
+        font-size: 1.125rem;
+        color: #718096;
+        margin: 0;
+    }
+
+    .main-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .form-section {
+        padding: 2.5rem;
+    }
+
+    .input-group {
+        margin-bottom: 2rem;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        font-size: 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        background-color: #f9fafb;
+        transition: all 0.2s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-input::placeholder {
+        color: #9ca3af;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1.25rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .result-section {
+        background: #f8fafc;
+        padding: 2.5rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .result-card {
+        text-align: center;
+    }
+
+    .result-header {
+        margin-bottom: 2rem;
+    }
+
+    .optimal-time {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.025em;
+    }
+
+    .confidence {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-radius: 50px;
+    }
+
+    .confidence.high {
+        background: #d1fae5;
+        color: #059669;
+    }
+
+    .confidence.medium {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .confidence.low {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .result-details {
+        margin: 2rem 0;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-row .label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #6b7280;
+    }
+
+    .detail-row .value {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .reasoning {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: left;
+        margin-top: 1.5rem;
+    }
+
+    .reasoning-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.75rem;
+    }
+
+    .reasoning-text {
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: #4b5563;
+    }
+
+    .error-card {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+    }
+
+    .error-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #dc2626;
+        margin-bottom: 1rem;
+    }
+
+    .error-message {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .retry-btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #dc2626;
+        background: white;
+        border: 2px solid #dc2626;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .retry-btn:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    /* Mobile responsiveness */
+    @@media (max-width: 640px) {
+        .optimal-time-page {
+            padding: 1rem 0;
+        }
+        
+        .container {
+            padding: 0 1rem;
+        }
+        
+        .form-section,
+        .result-section {
+            padding: 1.5rem;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+        }
+        
+        .optimal-time {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+
+@code {
+    private string location = string.Empty;
+    private string activity = string.Empty;
+    private OptimalTimeResponse? optimalTimeResult;
+    private string? errorMessage;
+    private bool isLoading = false;
+
+    private async Task GetOptimalTime()
+    {
+        if (string.IsNullOrWhiteSpace(location) || string.IsNullOrWhiteSpace(activity))
+            return;
+
+        isLoading = true;
+        optimalTimeResult = null;
+        errorMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            optimalTimeResult = await OptimalTimeApi.GetOptimalTimeAsync(location, activity);
+            
+            if (optimalTimeResult == null)
+            {
+                errorMessage = "No optimal time found. Please try again with different parameters.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Unable to analyze weather conditions: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(location) && !string.IsNullOrWhiteSpace(activity))
+        {
+            await GetOptimalTime();
+        }
+    }
+
+    private void ClearError()
+    {
+        errorMessage = null;
+        StateHasChanged();
+    }
+
+    private string GetActivityDisplayName(string activityValue)
+    {
+        return activityValue switch
+        {
+            "running" => "Running",
+            "cycling" => "Cycling", 
+            "hiking" => "Hiking",
+            "swimming" => "Swimming",
+            "fishing" => "Fishing",
+            "photography" => "Photography",
+            "picnic" => "Picnic",
+            "gardening" => "Gardening",
+            _ => activityValue
+        };
+    }
+
+    private string GetConfidenceClass(string confidence)
+    {
+        return confidence.ToLower() switch
+        {
+            "high" => "high",
+            "medium" => "medium",
+            "low" => "low",
+            _ => "medium"
+        };
+    }
+}

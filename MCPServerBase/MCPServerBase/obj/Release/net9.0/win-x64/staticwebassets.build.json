@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "VbIDYQT0fWCEsvShqI/23BczlCvdIH2nN3QMJpVzQls=",
+  "Source": "MCPServerBase",
+  "BasePath": "_content/MCPServerBase",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

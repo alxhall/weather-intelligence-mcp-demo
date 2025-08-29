@@ -1,0 +1,3 @@
+C:\Users\ahal.SPINIT\JDex\10-19 Development\11 Code\11.11 Windows\Falkenberg\falkenberg-2025\workshops\2.MCP_server\MCPServerBase\MCPServerBase\bin\Release\net9.0\win-x64\publish\MCPServerBase.pdb
+C:\Users\ahal.SPINIT\JDex\10-19 Development\11 Code\11.11 Windows\Falkenberg\falkenberg-2025\workshops\2.MCP_server\MCPServerBase\MCPServerBase\bin\Release\net9.0\win-x64\publish\aspnetcorev2_inprocess.dll
+C:\Users\ahal.SPINIT\JDex\10-19 Development\11 Code\11.11 Windows\Falkenberg\falkenberg-2025\workshops\2.MCP_server\MCPServerBase\MCPServerBase\bin\Release\net9.0\win-x64\publish\MCPServerBase.exe
